@@ -257,16 +257,16 @@ final class ClubActionRouter: ObservableObject {
             guard !modBotDecodeBusy, args.indices.contains(0), let b64 = args[0] as? String else { return }
             let label = args.indices.contains(1) ? "\(args[1])" : "ModBot"
             modBotDecodeBusy = true
-            Task.detached(priority: .userInitiated) { [weak self] in
-                let img = Data(base64Encoded: b64).flatMap { UIImage(data: $0) }
-                await MainActor.run {
-                    guard let self else { return }
-                    self.modBotDecodeBusy = false
-                    if let img {
-                        self.modBotVideoFrame = img
-                        self.modBotVideoLabel = label.isEmpty ? "ModBot" : label
-                        self.modBotVideoStatus = "LIVE"
-                    }
+            Task { [weak self] in
+                let img = await Task.detached(priority: .userInitiated) {
+                    Data(base64Encoded: b64).flatMap { UIImage(data: $0) }
+                }.value
+                guard let self else { return }
+                self.modBotDecodeBusy = false
+                if let img {
+                    self.modBotVideoFrame = img
+                    self.modBotVideoLabel = label.isEmpty ? "ModBot" : label
+                    self.modBotVideoStatus = "LIVE"
                 }
             }
 
