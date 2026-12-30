@@ -1,0 +1,58 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Mike's Radio iOS (Unsigned IPA)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    scripts:
+      - name: Check Xcode & install XcodeGen
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+
+      - name: Generate MikesRadio.xcodeproj
+        script: |
+          set -euo pipefail
+          xcodegen generate
+
+      - name: Build Release arm64 .app (unsigned)
+        script: |
+          set -euo pipefail
+          xcodebuild \
+            -project MikesRadio.xcodeproj \
+            -scheme MikesRadio \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            build
+
+      - name: Package MikesRadio-unsigned.ipa
+        script: |
+          set -euo pipefail
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/MikesRadio.app"
+          test -d "$APP_PATH"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../MikesRadio-unsigned.ipa Payload
+          cd ..
+          ls -lh MikesRadio-unsigned.ipa
+          shasum -a 256 MikesRadio-unsigned.ipa > MikesRadio-unsigned.ipa.sha256
+
+    artifacts:
+      - build/MikesRadio-unsigned.ipa
+      - build/MikesRadio-unsigned.ipa.sha256
