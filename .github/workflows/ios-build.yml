@@ -20,17 +20,17 @@ on:
 jobs:
   build-unsigned-ipa:
     name: Build Unsigned iOS IPA (Sideload / AltStore / Sideloadly / TrollStore)
-    runs-on: macos-15
+    runs-on: macos-latest
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_mode == 'unsigned' }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode 16
+      - name: Show Xcode version
         run: |
-          sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer 2>/dev/null || true
           xcodebuild -version
+          ls -d /Applications/Xcode*.app || true
 
       - name: Install XcodeGen & generate MikesRadio.xcodeproj
         run: |
@@ -75,16 +75,15 @@ jobs:
 
   build-signed-ipa:
     name: Build Signed IPA (Ad-Hoc / TestFlight)
-    runs-on: macos-15
+    runs-on: macos-latest
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.build_mode == 'signed_adhoc' || inputs.build_mode == 'testflight') }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode 16
+      - name: Show Xcode version
         run: |
-          sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer 2>/dev/null || true
           xcodebuild -version
 
       - name: Install XcodeGen & generate MikesRadio.xcodeproj
