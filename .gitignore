@@ -1,0 +1,14 @@
+# Xcode
+MikesRadio.xcodeproj/
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.mobileprovision
+*.p12
+*.cer
+*.xcuserstate
+xcuserdata/
+.DS_Store
