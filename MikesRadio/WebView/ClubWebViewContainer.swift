@@ -41,7 +41,7 @@ struct ClubWebViewContainer: UIViewRepresentable {
         wv.scrollView.contentInsetAdjustmentBehavior = .never
         wv.scrollView.bounces = false
         wv.allowsBackForwardNavigationGestures = false
-        wv.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1 MikesRadioApp/5.6.1 (iOS)"
+        wv.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1 MikesRadioApp/5.6.2 (iOS)"
 
         context.coordinator.observeProgress(of: wv)
         router.webView = wv
@@ -94,11 +94,15 @@ struct ClubWebViewContainer: UIViewRepresentable {
         'openLegalDoc',
         'showNativeToast',
         'shareText',
-        'saveTextFile'
+        'saveTextFile',
+        'startAppPasskeyLogin',
+        'startAppPasskeyRegister'
       ];
       var bridge = {
         __isIOSBridge: true,
-        isNativeRadioEngineAvailable: function() { return true; }
+        isNativeRadioEngineAvailable: function() { return true; },
+        isPasskeyHandoffAvailable: function() { return true; },
+        isNativePasskeyHandoffPreferred: function() { return true; }
       };
       methods.forEach(function(m) {
         bridge[m] = function() { send(m, arguments); };
@@ -254,6 +258,75 @@ struct ClubWebViewContainer: UIViewRepresentable {
             } else {
                 decisionHandler(.deny)
             }
+        }
+
+        // Native JS alert / confirm / prompt dialogs (needed for Rename/Remove Passkey & account actions)
+        @MainActor
+        private func topPresentingViewController() -> UIViewController? {
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            let root = scenes.flatMap(\.windows).first(where: { $0.isKeyWindow })?.rootViewController
+                ?? scenes.flatMap(\.windows).first?.rootViewController
+            var top = root
+            while let presented = top?.presentedViewController {
+                top = presented
+            }
+            return top
+        }
+
+        @MainActor
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptAlertPanelWithMessage message: String,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping () -> Void
+        ) {
+            guard let presenter = topPresentingViewController() else {
+                completionHandler()
+                return
+            }
+            let alert = UIAlertController(title: "Mike's Radio", message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+            presenter.present(alert, animated: true)
+        }
+
+        @MainActor
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptConfirmPanelWithMessage message: String,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping (Bool) -> Void
+        ) {
+            guard let presenter = topPresentingViewController() else {
+                completionHandler(false)
+                return
+            }
+            let alert = UIAlertController(title: "Mike's Radio", message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: "Confirm", style: .destructive) { _ in completionHandler(true) })
+            presenter.present(alert, animated: true)
+        }
+
+        @MainActor
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptTextInputPanelWithPrompt prompt: String,
+            defaultText: String?,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping (String?) -> Void
+        ) {
+            guard let presenter = topPresentingViewController() else {
+                completionHandler(nil)
+                return
+            }
+            let alert = UIAlertController(title: "Mike's Radio", message: prompt, preferredStyle: .alert)
+            alert.addTextField { tf in
+                tf.text = defaultText
+            }
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(nil) })
+            alert.addAction(UIAlertAction(title: "Save", style: .default) { _ in
+                completionHandler(alert.textFields?.first?.text)
+            })
+            presenter.present(alert, animated: true)
         }
 
         // MARK: - Bridge & Preloader Injection

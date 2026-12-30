@@ -148,7 +148,11 @@ final class ClubActionRouter: ObservableObject {
                 initialLoadURL = url
             }
         } else if url.scheme == "mikesradio" {
-            if host == "chat" {
+            if host == "passkey-auth" {
+                handlePasskeyAuthCallback(url: url)
+            } else if host == "passkey-register" {
+                handlePasskeyRegisterCallback(url: url)
+            } else if host == "chat" {
                 openLiveChat()
             } else if host == "play" {
                 radio.togglePlay()
@@ -156,6 +160,60 @@ final class ClubActionRouter: ObservableObject {
                 radio.toggleMute()
             }
         }
+    }
+
+    private func jsQuoted(_ str: String) -> String {
+        if let data = try? JSONSerialization.data(withJSONObject: [str]),
+           let arr = String(data: data, encoding: .utf8),
+           arr.count >= 2 {
+            return String(arr.dropFirst().dropLast())
+        }
+        let escaped = str
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+            .replacingOccurrences(of: "\n", with: "\\n")
+        return "\"\(escaped)\""
+    }
+
+    private func handlePasskeyAuthCallback(url: URL) {
+        let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let items = comps?.queryItems ?? []
+        let token = items.first(where: { $0.name == "token" })?.value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let rawNext = items.first(where: { $0.name == "next" })?.value ?? "/"
+        let safeNext = (rawNext.hasPrefix("/") && !rawNext.hasPrefix("//") && !rawNext.hasPrefix("/login")) ? rawNext : "/"
+        let errMsg = items.first(where: { $0.name == "error" })?.value ?? ""
+
+        if !token.isEmpty {
+            var destComps = URLComponents(string: "https://club.mikesradio.com/api/auth/app-handoff/consume")
+            destComps?.queryItems = [
+                URLQueryItem(name: "token", value: token),
+                URLQueryItem(name: "next", value: safeNext)
+            ]
+            if let destURL = destComps?.url {
+                if let wv = webView {
+                    wv.load(URLRequest(url: destURL))
+                } else {
+                    initialLoadURL = destURL
+                }
+            }
+        } else {
+            let qErr = jsQuoted(errMsg)
+            evalJS("if(typeof window.__mrOnAppPasskeyLoginResult==='function') window.__mrOnAppPasskeyLoginResult(true, \(qErr));")
+        }
+    }
+
+    private func handlePasskeyRegisterCallback(url: URL) {
+        let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let items = comps?.queryItems ?? []
+        let okVal = (items.first(where: { $0.name == "ok" })?.value ?? "").lowercased()
+        let ok = (okVal == "1" || okVal == "true")
+        let cancelled = (items.first(where: { $0.name == "cancelled" })?.value == "1")
+        let rawMsg = items.first(where: { $0.name == "message" })?.value ?? ""
+        let msg = rawMsg.isEmpty
+            ? (ok ? "Passkey added!" : (cancelled ? "Passkey setup was cancelled." : "Passkey setup failed."))
+            : rawMsg
+        let qMsg = jsQuoted(msg)
+        evalJS("if(typeof window.__mrOnAppPasskeyRegisterResult==='function') window.__mrOnAppPasskeyRegisterResult(\(ok ? "true" : "false"), \(qMsg));")
     }
 
     func handleNotificationTap(openChat: Bool, isPrivate: Bool, targetId: String, targetName: String) {
@@ -365,6 +423,38 @@ final class ClubActionRouter: ObservableObject {
             let filename = args.indices.contains(0) ? "\(args[0])" : "mikes-radio.m3u"
             let content = args.indices.contains(1) ? "\(args[1])" : ""
             saveAndShareTextFile(filename: filename, content: content)
+
+        case "startAppPasskeyLogin":
+            let identifier = args.indices.contains(0) ? "\(args[0])" : ""
+            let nextPath = args.indices.contains(1) ? "\(args[1])" : "/"
+            PasskeyAuthManager.shared.startPasskeyLogin(identifier: identifier, nextPath: nextPath) { [weak self] result in
+                guard let self else { return }
+                switch result {
+                case .success(let callbackURL):
+                    self.handlePasskeyAuthCallback(url: callbackURL)
+                case .failure(let error):
+                    let isCancelled = PasskeyAuthManager.isCancelled(error)
+                    let msg = isCancelled ? "" : error.localizedDescription
+                    let qMsg = self.jsQuoted(msg)
+                    self.evalJS("if(typeof window.__mrOnAppPasskeyLoginResult==='function') window.__mrOnAppPasskeyLoginResult(\(isCancelled ? "true" : "false"), \(qMsg));")
+                }
+            }
+
+        case "startAppPasskeyRegister":
+            let ticket = args.indices.contains(0) ? "\(args[0])" : ""
+            let passkeyName = args.indices.contains(1) ? "\(args[1])" : ""
+            PasskeyAuthManager.shared.startPasskeyRegister(ticket: ticket, passkeyName: passkeyName) { [weak self] result in
+                guard let self else { return }
+                switch result {
+                case .success(let callbackURL):
+                    self.handlePasskeyRegisterCallback(url: callbackURL)
+                case .failure(let error):
+                    let isCancelled = PasskeyAuthManager.isCancelled(error)
+                    let msg = isCancelled ? "Passkey setup was cancelled." : error.localizedDescription
+                    let qMsg = self.jsQuoted(msg)
+                    self.evalJS("if(typeof window.__mrOnAppPasskeyRegisterResult==='function') window.__mrOnAppPasskeyRegisterResult(false, \(qMsg));")
+                }
+            }
 
         default:
             break

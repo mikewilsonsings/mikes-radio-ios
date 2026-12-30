@@ -10,6 +10,10 @@
 	<array>
 		<string>applinks:club.mikesradio.com</string>
 		<string>applinks:about.mikesradio.com</string>
+		<string>applinks:mikesradio.com</string>
+		<string>webcredentials:mikesradio.com</string>
+		<string>webcredentials:club.mikesradio.com</string>
+		<string>webcredentials:about.mikesradio.com</string>
 	</array>
 </dict>
 </plist>

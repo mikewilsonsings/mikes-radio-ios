@@ -1,8 +1,11 @@
-# Mike's Radio — Native iOS App (`v5.6.1`)
+# Mike's Radio — Native iOS App (`v5.6.2`)
 
 Full native Swift / SwiftUI + UIKit iOS port of `mikes-radio-android` (`com.mikesradio.club`), targeting **iOS 16.0+** (with interactive WidgetKit controls on iOS 17+).
 
-## Features Included (Parity with Android v5.6.1)
+## Features Included (Parity with Android v5.6.2)
+
+- **Passkeys (WebAuthn / FIDO2) Support**:
+  - Full passwordless Passkey sign-in and Passkey registration via `ASWebAuthenticationSession` (Face ID, Touch ID, iCloud Keychain, 1Password, and hardware keys — works on both signed builds and unsigned sideloaded IPAs) plus `webcredentials` Associated Domains entitlements and native JS alert/confirm/prompt dialogs for renaming and removing passkeys.
 
 - **3D WebGL Club Shell & Bridge (`WKWebView`)**:
   - Injects a native `window.MikesRadioAndroid` proxy shim so 100% of `club.mikesradio.com/app/android-bridge.js`, live OTA sync (`/app/ota.json`), `radio-player.js`, `room3d-core.js`, and WebRTC Live Video Lounge camera/mic permissions work seamlessly out of the box.
