@@ -9,7 +9,7 @@ struct MenuHubView: View {
     @State private var joinAlertsOn = ClubNotificationManager.shared.isJoinNotificationsEnabled
     @State private var zoomSlider: Double = 1.0
 
-    private let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "5.6.2"
+    private let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "5.6.5"
 
     var body: some View {
         let userPrefix = router.clubState.username.isEmpty ? "" : "Signed in as \(router.clubState.username) • "

@@ -90,7 +90,7 @@ final class ClubAvatarLoader: ObservableObject {
             let cookieHeader = await Self.cookieHeader(for: url)
             var req = URLRequest(url: url)
             req.timeoutInterval = 7.0
-            req.setValue("MikesRadioApp/5.6.2 (iOS)", forHTTPHeaderField: "User-Agent")
+            req.setValue("MikesRadioApp/5.6.5 (iOS)", forHTTPHeaderField: "User-Agent")
             req.setValue("https://club.mikesradio.com/", forHTTPHeaderField: "Referer")
             if !cookieHeader.isEmpty {
                 req.setValue(cookieHeader, forHTTPHeaderField: "Cookie")

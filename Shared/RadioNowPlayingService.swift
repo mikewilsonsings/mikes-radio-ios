@@ -44,7 +44,7 @@ public final class RadioNowPlayingService {
         req.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         req.timeoutInterval = 8.0
         req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
-        req.setValue("MikesRadioApp/5.6.1 (iOS)", forHTTPHeaderField: "User-Agent")
+        req.setValue("MikesRadioApp/5.6.5 (iOS)", forHTTPHeaderField: "User-Agent")
 
         do {
             let (data, response) = try await URLSession.shared.data(for: req)

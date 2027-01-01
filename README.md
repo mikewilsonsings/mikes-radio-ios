@@ -1,8 +1,8 @@
-# Mike's Radio — Native iOS App (`v5.6.2`)
+# Mike's Radio — Native iOS App (`v5.6.5`)
 
 Full native Swift / SwiftUI + UIKit iOS port of `mikes-radio-android` (`com.mikesradio.club`), targeting **iOS 16.0+** (with interactive WidgetKit controls on iOS 17+).
 
-## Features Included (Parity with Android v5.6.2)
+## Features Included (Parity with Android v5.6.5)
 
 - **Passkeys (WebAuthn / FIDO2) Support**:
   - Full passwordless Passkey sign-in and Passkey registration via `ASWebAuthenticationSession` (Face ID, Touch ID, iCloud Keychain, 1Password, and hardware keys — works on both signed builds and unsigned sideloaded IPAs) plus `webcredentials` Associated Domains entitlements and native JS alert/confirm/prompt dialogs for renaming and removing passkeys.

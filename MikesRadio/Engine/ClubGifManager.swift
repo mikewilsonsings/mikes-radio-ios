@@ -86,7 +86,7 @@ actor ClubGifMediaCache {
         guard let url = URL(string: urlStr) else { return nil }
         var req = URLRequest(url: url)
         req.timeoutInterval = 10.0
-        req.setValue("MikesRadioApp/5.6.2 (iOS)", forHTTPHeaderField: "User-Agent")
+        req.setValue("MikesRadioApp/5.6.5 (iOS)", forHTTPHeaderField: "User-Agent")
 
         do {
             let (data, response) = try await URLSession.shared.data(for: req)
@@ -173,7 +173,7 @@ final class ClubGifManager {
         }
         var req = URLRequest(url: url)
         req.timeoutInterval = 6.0
-        req.setValue("MikesRadioApp/5.6.2 (iOS)", forHTTPHeaderField: "User-Agent")
+        req.setValue("MikesRadioApp/5.6.5 (iOS)", forHTTPHeaderField: "User-Agent")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         do {
             let (data, response) = try await URLSession.shared.data(for: req)
@@ -208,7 +208,7 @@ final class ClubGifManager {
         }
         var req = URLRequest(url: url)
         req.timeoutInterval = 8.0
-        req.setValue("MikesRadioApp/5.6.2 (iOS)", forHTTPHeaderField: "User-Agent")
+        req.setValue("MikesRadioApp/5.6.5 (iOS)", forHTTPHeaderField: "User-Agent")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         do {
             let (data, response) = try await URLSession.shared.data(for: req)
@@ -244,7 +244,7 @@ final class ClubGifManager {
         }
         var req = URLRequest(url: url)
         req.timeoutInterval = 7.0
-        req.setValue("MikesRadioApp/5.6.2 (iOS)", forHTTPHeaderField: "User-Agent")
+        req.setValue("MikesRadioApp/5.6.5 (iOS)", forHTTPHeaderField: "User-Agent")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         do {
             let (data, response) = try await URLSession.shared.data(for: req)

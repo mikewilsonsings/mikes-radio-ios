@@ -172,7 +172,7 @@ final class RadioAudioEngine: ObservableObject {
     private func prepareAndStartStream() {
         teardownPlayer()
         let url = currentStreamURL()
-        let headers = ["User-Agent": "MikesRadioApp/5.6.2 (iOS)"]
+        let headers = ["User-Agent": "MikesRadioApp/5.6.5 (iOS)"]
         let asset = AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
         let item = AVPlayerItem(asset: asset)
         item.preferredForwardBufferDuration = 15.0
